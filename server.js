@@ -1,65 +1,48 @@
 const express = require("express");
 const moment = require("moment");
-const path = require("path");
 
 const app = express();
 const PORT = 3000;
 
-/* Middleware */
-app.use(express.json()); // To read JSON body
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
 
-/* Serve Static Files */
-app.use(express.static("public"));
-
-/* Sample In-Memory Users */
 let users = [
-    { id: 1, name: "Naaga" },
-    { id: 2, name: "Varun" }
+    { id: 1, name: "Rahul", age: 22, email: "rahul@email.com" },
+    { id: 2, name: "Anita", age: 17, email: "anita@email.com" },
+    { id: 3, name: "Varun", age: 25, email: "varun@email.com" }
 ];
 
-/* Home Route */
+/* Home route */
 app.get("/", (req, res) => {
-    res.send("Express Server Running 🚀");
+    res.send("Hello Server is Running 🚀");
 });
 
-/* /time Route */
-app.get("/time", (req, res) => {
-    const formattedTime = moment().format("MMMM Do YYYY, h:mm:ss a");
-    res.send(`<h1>Current Time</h1><p>${formattedTime}</p>`);
-});
+/* Search route */
+app.get("/users/search", (req, res) => {
+    const name = req.query.name;
 
-/* ========== /weather/:city Route ========== */
-app.get("/weather/:city", (req, res) => {
-    const city = req.params.city;
+    if (!name) {
+        return res.status(400).json({ message: "Name query parameter required" });
+    }
 
-    res.json({
-        city: city,
-        temp: "30°C"
-    });
-});
+    const result = users.filter(user =>
+        user.name.toLowerCase() === name.toLowerCase()
+    );
 
-/* ========== GET USERS ========== */
-app.get("/api/users", (req, res) => {
-    res.json(users);
-});
-
-/* ========== POST USER ========== */
-app.post("/api/users", (req, res) => {
-    const newUser = {
-        id: users.length + 1,
-        name: req.body.name
-    };
-
-    users.push(newUser);
-
-    res.json({
-        message: "User added successfully",
-        user: newUser
-    });
+    res.json(result);
 });
 
 /* Start Server */
+/* ========== ADULT USERS ROUTE ========== */
+app.get("/users/adults", (req, res) => {
+    const adults = users.filter(user => user.age >= 18);
+    res.json(adults);
+});
+// Get only user emails
+app.get("/users/emails", (req, res) => {
+    const emails = users.map(user => user.email);
+    res.json(emails);
+});
 app.listen(PORT, () => {
     console.log(`Server running at http://localhost:${PORT}`);
 });
